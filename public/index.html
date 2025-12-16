@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow - Менеджер задач и напоминаний</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/x-icon" href="https://img.icons8.com/color/96/000000/task.png">
+</head>
+<body>
+    <!-- Уведомления -->
+    <div id="notifications" class="notifications-container"></div>
+
+    <!-- Авторизация -->
+    <div id="auth-container" class="auth-container">
+        <div class="auth-box">
+            <div class="auth-header">
+                <h1><i class="fas fa-tasks"></i> TaskFlow</h1>
+                <p>Управляйте задачами с умом</p>
+            </div>
+            
+            <form id="login-form" class="auth-form">
+                <h2>Вход в систему</h2>
+                <div class="form-group">
+                    <label for="login-email"><i class="fas fa-envelope"></i> Email</label>
+                    <input type="email" id="login-email" required placeholder="Введите ваш email">
+                </div>
+                <div class="form-group">
+                    <label for="login-password"><i class="fas fa-lock"></i> Пароль</label>
+                    <input type="password" id="login-password" required placeholder="Введите ваш пароль">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">
+                    <i class="fas fa-sign-in-alt"></i> Войти
+                </button>
+                <div class="auth-links">
+                    <a href="#" id="show-register">Создать аккаунт</a>
+                    <span class="demo-credentials">
+                        Демо: demo@example.com / demo123
+                    </span>
+                </div>
+            </form>
+
+            <form id="register-form" class="auth-form" style="display: none;">
+                <h2>Регистрация</h2>
+                <div class="form-group">
+                    <label for="register-username"><i class="fas fa-user"></i> Имя пользователя</label>
+                    <input type="text" id="register-username" required placeholder="Введите ваше имя">
+                </div>
+                <div class="form-group">
+                    <label for="register-email"><i class="fas fa-envelope"></i> Email</label>
+                    <input type="email" id="register-email" required placeholder="Введите ваш email">
+                </div>
+                <div class="form-group">
+                    <label for="register-password"><i class="fas fa-lock"></i> Пароль</label>
+                    <input type="password" id="register-password" required placeholder="Минимум 6 символов">
+                </div>
+                <div class="form-group">
+                    <label for="register-confirm"><i class="fas fa-lock"></i> Подтверждение пароля</label>
+                    <input type="password" id="register-confirm" required placeholder="Повторите пароль">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">
+                    <i class="fas fa-user-plus"></i> Зарегистрироваться
+                </button>
+                <div class="auth-links">
+                    <a href="#" id="show-login">Уже есть аккаунт? Войти</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Основное приложение -->
+    <div id="app-container" class="app-container" style="display: none;">
+        <!-- Шапка -->
+        <header class="app-header">
+            <div class="header-left">
+                <button class="sidebar-toggle" id="sidebar-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1><i class="fas fa-tasks"></i> TaskFlow</h1>
+            </div>
+            
+            <div class="header-center">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="search-input" placeholder="Поиск задач...">
+                </div>
+            </div>
+            
+            <div class="header-right">
+                <div class="user-menu" id="user-menu">
+    <div class="user-avatar" id="user-avatar">
+        <i class="fas fa-user-circle"></i>
+    </div>
+    <div class="user-info">
+        <span id="user-name">Демо Пользователь</span>
+        <span id="user-email">demo@example.com</span>
+    </div>
+    <div class="dropdown">
+        <button class="dropdown-toggle" id="dropdown-toggle">
+            <i class="fas fa-chevron-down"></i>
+        </button>
+        <div class="dropdown-menu" id="dropdown-menu">
+            <a href="#" id="profile-link"><i class="fas fa-user"></i> Профиль</a>
+            <a href="#" id="settings-link"><i class="fas fa-cog"></i> Настройки</a>
+            <a href="#" id="export-link"><i class="fas fa-file-export"></i> Экспорт данных</a>
+            <hr>
+            <a href="#" id="logout-link"><i class="fas fa-sign-out-alt"></i> Выйти</a>
+        </div>
+    </div>
+</div>
+            </div>
+        </header>
+
+        <!-- Основной контент -->
+        <div class="app-content">
+            <!-- Боковая панель -->
+            <aside class="sidebar" id="sidebar">
+                <div class="sidebar-header">
+                    <h3><i class="fas fa-list"></i> Навигация</h3>
+                </div>
+                
+                <nav class="sidebar-nav">
+                    <a href="#" class="nav-item active" data-view="dashboard">
+                        <i class="fas fa-home"></i> Главная
+                    </a>
+                    <a href="#" class="nav-item" data-view="tasks">
+                        <i class="fas fa-check-circle"></i> Все задачи
+                    </a>
+                    <a href="#" class="nav-item" data-view="projects">
+                        <i class="fas fa-folder"></i> Проекты
+                    </a>
+                    <a href="#" class="nav-item" data-view="calendar">
+                        <i class="fas fa-calendar-alt"></i> Календарь
+                    </a>
+                    <a href="#" class="nav-item" data-view="reminders">
+                        <i class="fas fa-bell"></i> Напоминания
+                    </a>
+                </nav>
+
+                <div class="sidebar-section">
+                    <h4><i class="fas fa-filter"></i> Фильтры</h4>
+                    <div class="filter-list">
+                        <a href="#" class="filter-item" data-filter="today">
+                            <i class="fas fa-sun"></i> На сегодня
+                        </a>
+                        <a href="#" class="filter-item" data-filter="important">
+                            <i class="fas fa-exclamation-circle"></i> Важные
+                        </a>
+                        <a href="#" class="filter-item" data-filter="overdue">
+                            <i class="fas fa-clock"></i> Просроченные
+                        </a>
+                        <a href="#" class="filter-item" data-filter="completed">
+                            <i class="fas fa-check"></i> Выполненные
+                        </a>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <h4><i class="fas fa-chart-bar"></i> Статистика</h4>
+                    <div class="stats-widget" id="stats-widget">
+                        <div class="stat-item">
+                            <span class="stat-label">Всего задач</span>
+                            <span class="stat-value" id="total-tasks">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Выполнено</span>
+                            <span class="stat-value" id="completed-tasks">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Прогресс</span>
+                            <span class="stat-value" id="completion-rate">0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sidebar-footer">
+                    <button class="btn btn-primary btn-block" id="new-task-btn">
+                        <i class="fas fa-plus"></i> Новая задача
+                    </button>
+                    <button class="btn btn-secondary btn-block" id="new-project-btn">
+                        <i class="fas fa-folder-plus"></i> Новый проект
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Основная область -->
+            <main class="main-content" id="main-content">
+                <!-- Dashboard -->
+                <div id="dashboard-view" class="view-content active">
+                    <div class="view-header">
+                        <h2><i class="fas fa-home"></i> Главная панель</h2>
+                        <p>Обзор ваших задач и проектов</p>
+                    </div>
+                    
+                    <div class="dashboard-grid">
+                        <!-- Быстрое добавление задачи -->
+                        <div class="dashboard-card quick-add">
+                            <h3><i class="fas fa-bolt"></i> Быстро добавить</h3>
+                            <div class="quick-add-form">
+                                <input type="text" id="quick-task-input" placeholder="Что нужно сделать?">
+                                <button id="quick-add-btn">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Предстоящие задачи -->
+                        <div class="dashboard-card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-clock"></i> Предстоящие задачи</h3>
+                                <a href="#" class="view-all" data-view="tasks">Все</a>
+                            </div>
+                            <div class="task-list" id="upcoming-tasks"></div>
+                        </div>
+
+                        <!-- Активные проекты -->
+                        <div class="dashboard-card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-folder"></i> Активные проекты</h3>
+                                <a href="#" class="view-all" data-view="projects">Все</a>
+                            </div>
+                            <div class="project-list" id="active-projects"></div>
+                        </div>
+
+                        <!-- Статистика -->
+                        <div class="dashboard-card stats-card">
+                            <h3><i class="fas fa-chart-pie"></i> Статистика</h3>
+                            <div class="stats-grid">
+                                <div class="stat-box">
+                                    <div class="stat-icon high">
+                                        <i class="fas fa-exclamation-circle"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <span class="stat-count" id="high-priority-count">0</span>
+                                        <span class="stat-label">Высокий приоритет</span>
+                                    </div>
+                                </div>
+                                <div class="stat-box">
+                                    <div class="stat-icon today">
+                                        <i class="fas fa-calendar-day"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <span class="stat-count" id="today-tasks-count">0</span>
+                                        <span class="stat-label">На сегодня</span>
+                                    </div>
+                                </div>
+                                <div class="stat-box">
+                                    <div class="stat-icon overdue">
+                                        <i class="fas fa-exclamation-triangle"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <span class="stat-count" id="overdue-tasks-count">0</span>
+                                        <span class="stat-label">Просрочено</span>
+                                    </div>
+                                </div>
+                                <div class="stat-box">
+                                    <div class="stat-icon progress">
+                                        <i class="fas fa-trophy"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <span class="stat-count" id="in-progress-count">0</span>
+                                        <span class="stat-label">В процессе</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Ближайшие напоминания -->
+                        <div class="dashboard-card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-bell"></i> Ближайшие напоминания</h3>
+                                <a href="#" class="view-all" data-view="reminders">Все</a>
+                            </div>
+                            <div class="reminder-list" id="upcoming-reminders"></div>
+                        </div>
+
+                        <!-- Календарь -->
+                        <div class="dashboard-card calendar-card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-calendar-alt"></i> Календарь</h3>
+                                <a href="#" class="view-all" data-view="calendar">Подробнее</a>
+                            </div>
+                            <div class="mini-calendar" id="mini-calendar"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Все задачи -->
+                <div id="tasks-view" class="view-content">
+                    <div class="view-header">
+                        <h2><i class="fas fa-check-circle"></i> Все задачи</h2>
+                        <div class="view-actions">
+                            <div class="filter-buttons">
+                                <button class="filter-btn active" data-filter="all">Все</button>
+                                <button class="filter-btn" data-filter="today">Сегодня</button>
+                                <button class="filter-btn" data-filter="important">Важные</button>
+                                <button class="filter-btn" data-filter="overdue">Просроченные</button>
+                            </div>
+                            <button class="btn btn-primary" id="add-task-btn">
+                                <i class="fas fa-plus"></i> Добавить задачу
+                            </button>
+                        </div>
+                    </div>
+                    <div class="tasks-container" id="tasks-container"></div>
+                </div>
+
+                <!-- Проекты -->
+                <div id="projects-view" class="view-content">
+                    <div class="view-header">
+                        <h2><i class="fas fa-folder"></i> Проекты</h2>
+                        <button class="btn btn-primary" id="add-project-btn">
+                            <i class="fas fa-plus"></i> Новый проект
+                        </button>
+                    </div>
+                    <div class="projects-grid" id="projects-container"></div>
+                </div>
+
+                <!-- Календарь -->
+                <div id="calendar-view" class="view-content">
+                    <div class="view-header">
+                        <h2><i class="fas fa-calendar-alt"></i> Календарь</h2>
+                        <div class="calendar-controls">
+                            <button id="prev-month"><i class="fas fa-chevron-left"></i></button>
+                            <h3 id="current-month">Июнь 2024</h3>
+                            <button id="next-month"><i class="fas fa-chevron-right"></i></button>
+                            <button class="btn btn-secondary" id="today-btn">Сегодня</button>
+                        </div>
+                    </div>
+                    <div class="calendar-container">
+                        <div class="calendar-header">
+                            <div class="day-header">Пн</div>
+                            <div class="day-header">Вт</div>
+                            <div class="day-header">Ср</div>
+                            <div class="day-header">Чт</div>
+                            <div class="day-header">Пт</div>
+                            <div class="day-header">Сб</div>
+                            <div class="day-header">Вс</div>
+                        </div>
+                        <div class="calendar-body" id="calendar-body"></div>
+                    </div>
+                </div>
+
+                <!-- Напоминания -->
+                <div id="reminders-view" class="view-content">
+                    <div class="view-header">
+                        <h2><i class="fas fa-bell"></i> Напоминания</h2>
+                        <button class="btn btn-primary" id="add-reminder-btn">
+                            <i class="fas fa-plus"></i> Новое напоминание
+                        </button>
+                    </div>
+                    <div class="reminders-container" id="reminders-container"></div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Модальные окна -->
+    <div id="modals-container">
+        <!-- Модальное окно задачи -->
+        <div id="task-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="task-modal-title">Новая задача</h3>
+                    <button class="modal-close">&times;</button>
+                </div>
+                <form id="task-form">
+                    <input type="hidden" id="task-id">
+                    <div class="form-group">
+                        <label for="task-title">Название задачи *</label>
+                        <input type="text" id="task-title" required placeholder="Введите название задачи">
+                    </div>
+                    <div class="form-group">
+                        <label for="task-description">Описание</label>
+                        <textarea id="task-description" rows="3" placeholder="Детали задачи..."></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="task-project">Проект</label>
+                            <select id="task-project">
+                                <option value="">Без проекта</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="task-category">Категория</label>
+                            <select id="task-category">
+                                <option value="">Без категории</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="task-priority">Приоритет</label>
+                            <select id="task-priority">
+                                <option value="1">Низкий</option>
+                                <option value="2">Средний</option>
+                                <option value="3">Высокий</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="task-status">Статус</label>
+                            <select id="task-status">
+                                <option value="1">К выполнению</option>
+                                <option value="2">В процессе</option>
+                                <option value="3">Выполнено</option>
+                                <option value="4">Отложено</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="task-due-date">Срок выполнения</label>
+                        <input type="datetime-local" id="task-due-date">
+                    </div>
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="task-add-reminder">
+                            <span>Добавить напоминание</span>
+                        </label>
+                        <div id="reminder-fields" style="display: none; margin-top: 10px;">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="reminder-time">Время напоминания</label>
+                                    <input type="datetime-local" id="reminder-time">
+                                </div>
+                                <div class="form-group">
+                                    <label for="reminder-type">Тип</label>
+                                    <select id="reminder-type">
+                                        <option value="in_app">In-app уведомление</option>
+                                        <option value="email">Email</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary modal-close">Отмена</button>
+                        <button type="submit" class="btn btn-primary">Сохранить</button>
+                        <button type="button" class="btn btn-danger" id="delete-task-btn" style="display: none;">Удалить</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Модальное окно проекта -->
+        <div id="project-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="project-modal-title">Новый проект</h3>
+                    <button class="modal-close">&times;</button>
+                </div>
+                <form id="project-form">
+                    <input type="hidden" id="project-id">
+                    <div class="form-group">
+                        <label for="project-name">Название проекта *</label>
+                        <input type="text" id="project-name" required placeholder="Введите название проекта">
+                    </div>
+                    <div class="form-group">
+                        <label for="project-description">Описание</label>
+                        <textarea id="project-description" rows="3" placeholder="Описание проекта..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="project-color">Цвет проекта</label>
+                        <div class="color-picker">
+                            <div class="color-option" data-color="#e74c3c" style="background-color: #e74c3c;"></div>
+                            <div class="color-option" data-color="#3498db" style="background-color: #3498db;"></div>
+                            <div class="color-option" data-color="#2ecc71" style="background-color: #2ecc71;"></div>
+                            <div class="color-option" data-color="#f39c12" style="background-color: #f39c12;"></div>
+                            <div class="color-option" data-color="#9b59b6" style="background-color: #9b59b6;"></div>
+                            <div class="color-option" data-color="#1abc9c" style="background-color: #1abc9c;"></div>
+                            <input type="color" id="project-color" value="#3498db">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary modal-close">Отмена</button>
+                        <button type="submit" class="btn btn-primary">Сохранить</button>
+                        <button type="button" class="btn btn-danger" id="delete-project-btn" style="display: none;">Удалить</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Модальное окно экспорта -->
+        <div id="export-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Экспорт данных</h3>
+                    <button class="modal-close">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <p>Выберите формат для экспорта ваших задач:</p>
+                    <div class="export-options">
+                        <button class="export-option" data-format="csv">
+                            <i class="fas fa-file-csv"></i>
+                            <span>CSV</span>
+                            <small>Открывается в Excel</small>
+                        </button>
+                        <button class="export-option" data-format="json">
+                            <i class="fas fa-file-code"></i>
+                            <span>JSON</span>
+                            <small>Для резервного копирования</small>
+                        </button>
+                    </div>
+                    <div class="import-section">
+                        <h4>Импорт данных</h4>
+                        <p>Импортируйте задачи из JSON файла:</p>
+                        <input type="file" id="import-file" accept=".json">
+                        <button class="btn btn-secondary" id="import-btn">Импортировать</button>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary modal-close">Закрыть</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Скрипты -->
+    <script src="js/ui-components.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
